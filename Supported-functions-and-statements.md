@@ -1,25 +1,23 @@
 The following list applies to the 2.0 version and will (hopefully) be updated in the future.
 
+## Supported Statements
+
 - REM and apostrophe comments (' comment)
 - LET and implicit assignment without LET
-- INPUT var
-- INPUT "prompt", var
-- INPUT var$
-- INPUT "prompt", var$
+- INPUT ["prompt"], var
+- INPUT ["prompt"], var$
 - ! var as shorthand for INPUT var
 - LINE INPUT #channel, var$
 - PRINT
 - ? as shorthand for PRINT
 - PRINT #channel, ...
-- IF ... THEN ...
 - IF ... THEN ... ELSE ...
 - multi-line IF ... THEN, ELSEIF ... THEN, ELSE, END IF
 - GOTO
-- GOSUB
-- RETURN
+- GOSUB + RETURN
 - FOR ... TO ... [STEP ...] / NEXT, END FOR
 - WHILE ... / WEND
-- DIM
+- DIM (for integer arrays)
 - OPEN ... FOR INPUT AS #channel
 - OPEN ... FOR OUTPUT AS #channel
 - CLOSE #channel
@@ -42,7 +40,7 @@ The following list applies to the 2.0 version and will (hopefully) be updated in
 
 ### IF / ELSE
 
-BASCOMP supports single-line and multi-line IF forms.
+BASCOMP supports single-line and multi-line IF forms in both the traditional line-numbering and the QB mode.
 
 Single-line form:
 
@@ -207,7 +205,7 @@ Comparisons work for both numeric values and supported string expressions, depen
 - EXEC(program$, args$)  
   Starts a DOS child program and returns 0 on success or a DOS error code.
 - CPUID()  
-  Detects the CPU class and returns the runtime CPU identifier.
+  Detects the CPU class and returns the runtime CPU identifier. See the runtime for details.
 - PEEK(address)  
   Reads a byte from the active DEF SEG segment.
 - XALLOC(count) / XALLOC(count, maxLength)  
