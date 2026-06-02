@@ -44,6 +44,86 @@ This little programm will execute the ROT13 algorithm on a given text string.
 330 END
 ``` 
 
+## Using larger arrays in BASCOMP
+
+Initially, BASCOMP programs were restricted to using just the 64k of memory they initially got as COM files. This has changed. The BASCOMP runtime offers some capabilities to request more memory from DOS during program execution. The following program shows what can be done right now.
+
+```basic
+10 REM ===============================================================
+20 REM ARRAYS.BAS
+30 REM Demonstrates large numeric arrays and external string arrays.
+40 REM BASCOMP, version 2.0 and up.
+50 REM ===============================================================
+60 CLS
+70 PRINT "LARGE ARRAY AND XSET/XGET DEMO"
+80 PRINT
+
+90 REM ---------------------------------------------------------------
+100 REM Large numeric array demo.
+110 REM Arrays with numerical elements are handled by BASCOMP as EXTERNAL
+120 REM integer arrays when they exceed the size of 127 elements.
+130 REM ---------------------------------------------------------------
+140 DIM BIG(6000): REM Integer arrays up to 32767 elements are supported.
+
+150 REM Store values at the beginning, middle, and end of the array.
+160 BIG(1) = 100
+170 BIG(3000) = 200
+180 BIG(6000) = 300
+
+190 REM Read values back, including one value through a variable index.
+200 I = 3000
+210 SUM = BIG(1) + BIG(I) + BIG(6000)
+
+220 PRINT "BIG(1)    = "; BIG(1)
+230 PRINT "BIG(3000) = "; BIG(I)
+240 PRINT "BIG(6000) = "; BIG(6000)
+250 PRINT "SUM       = "; SUM
+260 PRINT
+
+270 REM ---------------------------------------------------------------
+280 REM External string array demo.
+290 REM XALLOC creates an external string array and returns a handle.
+300 REM XSET stores strings in that array.
+310 REM XGET$ reads strings back from that array.
+320 REM ---------------------------------------------------------------
+330 H = XALLOC(4,20)
+
+331 REM ---------------------------------------------------------------
+332 REM This will provide for four strings at 20 characters each.
+336 REM XALLOC will need an additional byte per string for length measurement.
+337 REM Currently, XALLOC is limited to 64k
+338 REM So you will need to calculate: max_number_of_strings=64k/(length+1) !
+339 REM ---------------------------------------------------------------
+340 IF H = 0 THEN PRINT "XALLOC FAILED": END
+
+350 XSET H,1,"ALPHA"
+360 XSET H,2,"BETA"
+370 XSET H,3,"GAMMA"
+380 XSET H,4,"DELTA"
+
+390 PRINT "STRING ARRAY CONTENTS:"
+400 PRINT "1: "; XGET$(H,1)
+410 PRINT "2: "; XGET$(H,2)
+420 PRINT "3: "; XGET$(H,3)
+430 PRINT "4: "; XGET$(H,4)
+440 PRINT
+
+450 REM Use a variable index for XGET$.
+460 I = 3
+470 S$ = XGET$(H,I)
+480 PRINT "ENTRY AT VARIABLE INDEX "; I; " IS "; S$
+
+490 REM Overwrite one entry with XSET and read it again.
+500 XSET H,2,"UPDATED"
+510 PRINT "ENTRY 2 AFTER XSET: "; XGET$(H,2)
+
+520 REM Free the external string array when it is no longer needed.
+530 XFREE H
+
+540 PRINT
+550 PRINT "DEMO COMPLETE."
+560 END
+```
 
 ## A mandelbrot generator
 
