@@ -83,6 +83,8 @@ Since END is an optional statement, you can also use this:
 ?"Hello, world!"
 ```
 
+Feel free to further try out the obfuscated code capabilities of BASCOMP... ;-)
+
 ## Using the BASCOMP tool chain
 
 Your polite developer recommends always using 
