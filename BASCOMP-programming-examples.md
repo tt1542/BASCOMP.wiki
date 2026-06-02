@@ -4,6 +4,47 @@ Since you are here, you will probably know the basics about BASIC. BASCOMP imple
 
 In a nutshell: Many easy traditional and QB BASIC programs should "just work", while larger and/or more specific programs will need smaller or larger modifications. If you are looking for some inspiration, this page is designed to give you bits and pieces of code showing what BASCOMP can do.
 
+## A ROT13 example
+
+This little programm will execute the ROT13 algorithm on a given text string.
+
+```basic
+10 REM ===============================================================
+20 REM ROT13.BAS
+30 REM ROT13 ENCODER/DECODER FOR BASCOMP
+40 REM ===============================================================
+50 CLS
+60 PRINT "ROT13 TEST"
+70 PRINT "ENTER TEXT:"
+80 INPUT T$
+90 R$ = ""
+100 I = 1
+110 IF I > LEN(T$) THEN GOTO 300
+120 C$ = MID$(T$, I, 1)
+130 A = ASC(C$)
+140 REM ----- A..Z -----
+150 IF A >= 65 AND A <= 90 THEN GOTO 200
+160 REM ----- a..z -----
+170 IF A >= 97 AND A <= 122 THEN GOTO 240
+180 R$ = R$ + C$
+190 GOTO 280
+200 A = A + 13
+210 IF A > 90 THEN A = A - 26
+220 R$ = R$ + CHR$(A)
+230 GOTO 280
+240 A = A + 13
+250 IF A > 122 THEN A = A - 26
+260 R$ = R$ + CHR$(A)
+270 GOTO 280
+280 I = I + 1
+290 GOTO 110
+300 PRINT "ROT13:"
+310 PRINT R$
+320 PRINT "APPLYING ROT13 AGAIN RETURNS THE ORIGINAL TEXT."
+330 END
+``` 
+
+
 ## A mandelbrot generator
 
 This program will need BASCOMP 2.0 and a suitable 256 colors display (VGA), showing of the graphical abilities (and some math functions) of BASCOMP. The execution speed will depend on your (physical/emulated) cpu.
