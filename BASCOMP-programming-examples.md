@@ -2,7 +2,7 @@
 
 Since you are here, you will probably know the basics about BASIC. BASCOMP implements [a subset of statements and functions](https://github.com/tt1542/BASCOMP/wiki/Supported-functions-and-statements) found in GW-BASIC, MS QuickBASIC and other dialects. 
 
-In a nutshell: Many easy traditional and QB BASIC programs should "just work", while larger and/or more specific programs will need smaller or larger modifications. If you are looking for some inspiration, this page is designed to give you bits and pieces of code showing what BASCOMP can do.
+In a nutshell: **Many easy traditional and QB BASIC programs should "just work"**, while larger and/or more specific programs will need smaller or larger modifications. If you are looking for some inspiration, this page is designed to give you bits and pieces of code showing what BASCOMP can do.
 
 ## A ROT13 example
 
