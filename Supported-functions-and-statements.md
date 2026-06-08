@@ -335,7 +335,7 @@ Numeric expressions support:
 - "-"
 - "*"
 - "/"
-- "\"
+- "\\"
 - MOD
 - XOR
 - AND
@@ -388,12 +388,12 @@ Nested string expressions and concatenations are supported through the internal 
 
 The following comparison operators are supported in IF expressions:
 
-- =
-- <>
-- <
-- >
-- <=
-- >=
+- "="
+- "<>"
+- "<"
+- ">"
+- "<="
+- ">="
 
 Comparisons work for both numeric values and supported string expressions, depending on context.
 
