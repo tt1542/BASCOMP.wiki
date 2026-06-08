@@ -2,7 +2,6 @@
 
 Notes:
 
-- Items marked **available since BASCOMP 2.1** were not listed in the former BASCOMP 2.0 feature list supplied for updating.
 - Numeric values are 16-bit integer-style values.
 - Strings are counted runtime strings with a maximum payload length of 255 bytes.
 - File channels are 1 to 9.
