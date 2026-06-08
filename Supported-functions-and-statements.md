@@ -1,7 +1,5 @@
 # BASCOMP 2.1 Supported Language Features
 
-The following list applies to **BASCOMP 2.1**.
-
 Notes:
 
 - Items marked **available since BASCOMP 2.1** were not listed in the former BASCOMP 2.0 feature list supplied for updating.
