@@ -1227,6 +1227,3 @@ PRINT CPUID()
 - FOR/WHILE nesting depth is limited.
 - Block IF nesting depth is limited.
 - String expression and context nesting depth is limited by the compiler's internal context stacks.
-- String data uses counted strings with a maximum payload length of 255 bytes.
-- External string arrays are limited by runtime handle count and DOS memory availability.
-- Generated code remains 16-bit DOS-style assembly.
