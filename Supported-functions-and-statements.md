@@ -287,6 +287,8 @@ Small arrays are stored internally. Larger numeric arrays are backed by external
 
 External string arrays are available through XALLOC and through the DIM syntax introduced in BASCOMP 2.1.
 
+**Be careful**: The maximum size of any individual array is 65535 Bytes (one segment). In the case of strings, this means you need to calculate: (stringlen+1)*stringnums <= 65535.
+
 #### DIM-style external string arrays — available since BASCOMP 2.1
 
 ```basic
