@@ -331,11 +331,11 @@ Numeric expressions support:
 - unary +
 - unary -
 - unary NOT
-- +
-- -
-- *
-- /
-- \
+- "+"
+- "-"
+- "*"
+- "/"
+- "\"
 - MOD
 - XOR
 - AND
