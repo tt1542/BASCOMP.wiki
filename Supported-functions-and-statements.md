@@ -1,4 +1,4 @@
-# BASCOMP 2.1 Supported Language Features
+# BASCOMP 2.2 Supported Language Features
 
 Notes:
 
@@ -88,6 +88,7 @@ ON A GOSUB SUB1, SUB2, SUB3
 - PSET x, y, color — **available since BASCOMP 2.1**
 - LINE (x1,y1)-(x2,y2), color [,B|BF] — **available since BASCOMP 2.1**
 - CIRCLE (x,y), radius [,color] — **available since BASCOMP 2.1**
+- CIRCLE (x,y), radius [,color][,,,aspect]  — **available since BASCOMP 2.2**
 - BEEP — **available since BASCOMP 2.1**
 - DEF SEG
 - DEF SEG = expression
@@ -106,7 +107,7 @@ ON A GOSUB SUB1, SUB2, SUB3
 - CALLDATA lineNumber — **available since BASCOMP 2.1**
 - XSET handle, index, string-expression
 - XFREE handle
-- END / STOP / . as shorthand
+- END [errorlevel] / STOP / . as shorthand — optional END errorlevel **available since BASCOMP 2.2**
 
 ---
 
@@ -237,6 +238,16 @@ PRINT "HELLO"
 RETURN
 ```
 
+### END [errorlevel]
+
+END without an argument terminates the program with errorlevel 0.
+END with a numeric expression terminates the program with that value as DOS errorlevel.
+
+```basic
+END
+END 1
+```
+
 ---
 
 ## Supported Data Types
@@ -286,7 +297,8 @@ Small arrays are stored internally. Larger numeric arrays are backed by external
 
 External string arrays are available through XALLOC and through the DIM syntax introduced in BASCOMP 2.1.
 
-**Be careful**: The maximum size of any individual array is 65535 Bytes (one segment). In the case of strings, this means you need to calculate: (stringlen+1)*stringnums <= 65535.
+**Be careful**: The maximum size of any individual external string array is 65536 bytes. In the case of strings, this means:
+(stringlen + 1) * stringnums <= 65536.
 
 #### DIM-style external string arrays — available since BASCOMP 2.1
 
@@ -353,6 +365,8 @@ E = NOT 0
 F = 2 ^ 8
 ```
 
+Negative exponents are not supported and cause a runtime error. Overflow is not checked.
+
 ### String Expressions
 
 String expressions support:
@@ -366,6 +380,9 @@ String expressions support:
 - TIME$
 - INKEY$
 - INPUT$
+- HEX$
+- SPACE$
+- STRING$
 
 Examples:
 
@@ -496,7 +513,7 @@ PRINT SGN(20)
 
 ### RND(number)
 
-Returns a pseudo-random number in the supported runtime range.
+Returns a pseudo-random number from 1 to n. If n <= 0, the runtime returns 0.
 
 ```basic
 RANDOMIZE TIMER
@@ -643,6 +660,15 @@ A$ = CHR$(65)
 PRINT A$
 ```
 
+### HEX$(number)
+
+Converts a 16-bit value to an uppercase hexadecimal string without leading zeroes.
+
+```basic
+A$ = HEX$(255)
+PRINT A$
+```
+
 ### LEFT$(string, count)
 
 Returns the left part of a string.
@@ -665,6 +691,22 @@ Returns the right part of a string.
 
 ```basic
 PRINT RIGHT$("HELLO", 2)
+```
+
+### SPACE$(count)
+
+Returns a string containing count spaces.
+
+```basic
+PRINT "A"; SPACE$(5); "B"
+```
+
+### STRING$(count, charCode)
+
+Returns a string containing count repetitions of the character with the given character code.
+
+```basic
+PRINT STRING$(10, 42)
 ```
 
 ### LTRIM$(string)
@@ -744,7 +786,7 @@ K$ = INKEY$
 IF LEN(K$) <> 0 THEN PRINT "KEY PRESSED"
 ```
 
-Special keys may return a two-character string where the first byte is zero and the second byte is the scan code, depending on BIOS behavior.
+Special keys return a two-character string where the first byte is zero and the second byte is the scan code. Enhanced keyboard variants are normalized by the runtime. If no key is available, INKEY$ returns an empty string.
 
 ### INPUT$
 
@@ -1021,16 +1063,15 @@ SCREEN 13
 LINE (30,30)-(100,70), 4, BF
 ```
 
-### CIRCLE (x,y), radius [,color]
+### CIRCLE (x,y), radius [,color][,,,aspect]
 
-Draws an outline circle.
+Draws an outline circle. With the optional aspect parameter, CIRCLE can draw an aspect-scaled ellipse.
 
 ```basic
 SCREEN 13
 CIRCLE (160,100), 50, 15
+CIRCLE (160,100), 50, 15,,,128
 ```
-
-If the color is omitted, the compiler/runtime path uses the default color handling implemented by the graphics parser.
 
 ---
 
@@ -1229,6 +1270,7 @@ PRINT CPUID()
 - Numeric values are 16-bit integer-style values.
 - File channels are 1..9.
 - Array indexes are 1-based.
-- FOR/WHILE nesting depth is limited.
-- Block IF nesting depth is limited.
-- String expression and context nesting depth is limited by the compiler's internal context stacks.
+- FOR/WHILE nesting depth is limited to 4.
+- Block IF nesting depth is limited to 4.
+- Numeric parser context depth is limited to 4.
+- String parser context depth is limited to 8.
