@@ -87,8 +87,7 @@ ON A GOSUB SUB1, SUB2, SUB3
 - SCREEN mode — **available since BASCOMP 2.1**
 - PSET x, y, color — **available since BASCOMP 2.1**
 - LINE (x1,y1)-(x2,y2), color [,B|BF] — **available since BASCOMP 2.1**
-- CIRCLE (x,y), radius [,color] — **available since BASCOMP 2.1**
-- CIRCLE (x,y), radius [,color][,,,aspect]  — **available since BASCOMP 2.2**
+- CIRCLE (x,y), radius [,color][,,,aspect] — aspect parameter **available since BASCOMP 2.2**
 - BEEP — **available since BASCOMP 2.1**
 - DEF SEG
 - DEF SEG = expression
@@ -380,6 +379,8 @@ String expressions support:
 - TIME$
 - INKEY$
 - INPUT$
+- COMMAND$
+- PROGDIR$
 - HEX$
 - SPACE$
 - STRING$
@@ -660,6 +661,17 @@ A$ = CHR$(65)
 PRINT A$
 ```
 
+### COMMAND$
+
+Returns the DOS command tail passed to the program.
+
+```basic
+A$ = COMMAND$
+PRINT A$
+```
+
+If the command tail starts with one leading space, the runtime strips that one leading space.
+
 ### HEX$(number)
 
 Converts a 16-bit value to an uppercase hexadecimal string without leading zeroes.
@@ -684,6 +696,19 @@ Returns a substring.
 ```basic
 PRINT MID$("HELLO", 2, 3)
 ```
+
+### PROGDIR$
+
+Returns the directory of the currently running COM program.
+
+```basic
+PRINT PROGDIR$
+```
+
+Examples of possible values:
+- "C:\TOOLS\" for "C:\TOOLS\PROGRAM.COM"
+- "C:" for "C:PROGRAM.COM"
+- "" if no path information is available
 
 ### RIGHT$(string, count)
 
@@ -1229,10 +1254,11 @@ END IF
 
 ---
 
-## Date, Time, Keyboard, EXEC, and CPU Support
+### System Strings, Date, Time, Keyboard, EXEC, and CPU Support
 
-BASCOMP 2.1 includes runtime support for:
-
+BASCOMP includes runtime support for:
+- COMMAND$ for reading the DOS command tail
+- PROGDIR$ for reading the directory of the running COM program
 - DATE$ using DOS date services
 - TIME$ using DOS time services
 - TIMER() using DOS time services
