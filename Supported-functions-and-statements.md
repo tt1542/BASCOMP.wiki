@@ -1349,17 +1349,6 @@ Examples:
 
 As with external string arrays, this memory is allocated at runtime from conventional DOS memory and is not part of the initial COM program image.
 
-
-### External string arrays
-
-External string arrays store each string element in a fixed-size slot. Each slot consists of one length byte plus the configured maximum payload length.
-
-Therefore, the maximum memory requirement is:
-
-```text
-(maxLength + 1) * elementCount <= 65536
-```
-
 ## Compatibility Notes and Limits
 
 - BASCOMP supports both numbered BASIC source mode and QB-style unnumbered source mode.
