@@ -1290,6 +1290,76 @@ PRINT CPUID()
 
 ---
 
+### Memory Usage
+
+The compiled COM program, including generated code, numeric variables, fixed runtime data, and statically allocated strings, must fit into the normal COM program image limit. In practice, the currently compiled program including variables and static strings can be at most 65,280 bytes.
+
+At runtime, BASCOMP can allocate additional DOS memory through the runtime array support. This applies especially to larger numeric arrays and external string arrays. These allocations are performed while the program is running and can use additional conventional DOS memory beyond the initial COM image, up to the amount available from DOS.
+
+EMS and XMS memory are currently not supported.
+
+### External string arrays
+
+External string arrays store each string element in a fixed-size slot. Each slot consists of one length byte plus the configured maximum payload length.
+
+Therefore, the maximum memory requirement is:
+
+```text
+(maxLength + 1) * elementCount <= 65536
+```
+
+The runtime supports external string array handles and checks the allocation size at runtime. `maxLength` can be 1 to 255 bytes. The element count is 1-based and limited by the runtime allocation rules.
+
+Examples:
+
+| Declaration / allocation style | Slot size | Maximum element count within 64 KiB |
+|---|---:|---:|
+| `DIM A$(32767) AS STRING * 1` | 2 bytes | 32767 elements |
+| `DIM A$(7281) AS STRING * 8` | 9 bytes | 7281 elements |
+| `DIM A$(3855) AS STRING * 16` | 17 bytes | 3855 elements |
+| `DIM A$(1598) AS STRING * 40` | 41 bytes | 1598 elements |
+| `DIM A$(1008) AS STRING * 64` | 65 bytes | 1008 elements |
+| `DIM A$(512) AS STRING * 127` | 128 bytes | 512 elements |
+| `DIM A$(256) AS STRING * 255` | 256 bytes | 256 elements |
+
+The same size rule applies to handle-style external string arrays allocated with `XALLOC(count, maxLength)`.
+
+### Integer arrays
+
+Numeric arrays store 16-bit integer-style values, so each element requires 2 bytes.
+
+Small numeric arrays are stored internally by the generated program. Larger numeric arrays are backed by external DOS memory through the runtime array support.
+
+For external integer arrays, the practical maximum element count is 32767 elements:
+
+```text
+32767 elements * 2 bytes = 65534 bytes
+```
+
+This keeps one external integer array within one 64 KiB allocation block.
+
+Examples:
+
+| Array size | Payload size |
+|---:|---:|
+| `DIM A(100)` | 200 bytes |
+| `DIM A(1000)` | 2000 bytes |
+| `DIM A(10000)` | 20000 bytes |
+| `DIM A(32767)` | 65534 bytes |
+
+As with external string arrays, this memory is allocated at runtime from conventional DOS memory and is not part of the initial COM program image.
+
+
+### External string arrays
+
+External string arrays store each string element in a fixed-size slot. Each slot consists of one length byte plus the configured maximum payload length.
+
+Therefore, the maximum memory requirement is:
+
+```text
+(maxLength + 1) * elementCount <= 65536
+```
+
 ## Compatibility Notes and Limits
 
 - BASCOMP supports both numbered BASIC source mode and QB-style unnumbered source mode.
