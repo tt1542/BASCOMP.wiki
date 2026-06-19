@@ -171,3 +171,12 @@ This program will need BASCOMP 2.0 and a suitable 256 colors display (VGA), show
 410 PRINT "DONE."
 420 END
 ```
+
+## Constant folding
+
+This will need BASCOMP 2.2 and demonstrate the constant folding abilities. BASCOMP will calculate the expression internally and output a very short binary file containing just the result (299), not the calculation.
+
+```basic
+100 A = ((&H7FFF - 32767) + (((181 * 181) \ 181) - 181) + (((180 * 180) / 180) - 180) + ((((32767 \ 181) * 181) - 32761)) + (((+32767 - (32760 \ 8)) - (181 * 158)) + ((12345 - 12300) * (9 - 4))))
+110 PRINT A
+```
