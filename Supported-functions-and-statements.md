@@ -1290,7 +1290,7 @@ PRINT CPUID()
 
 ---
 
-### Memory Usage
+## Memory Usage
 
 The compiled COM program, including generated code, numeric variables, fixed runtime data, and statically allocated strings, must fit into the normal COM program image limit. In practice, the currently compiled program including variables and static strings can be at most 65,280 bytes.
 
