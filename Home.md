@@ -8,7 +8,7 @@ The compiler code follows the established principle of spaghetti code. And its s
 
 ## Getting started
 
-In order for BASCOMP to work, you are recommended to extract all its files into one single directory. There is no management of working paths built into the compiler at the moment.
+In order for BASCOMP to work, you are recommended to extract all its files into one single directory. There is no management of working paths built into the compiler at the moment. **Update:** BASCOMP 2.2 now does support calling BASCOMP from other directories, e.g. by using the PATH variable!
 
 At the very least, the following files need to be present:
 * **BASCOMP.COM** - the very compiler you will be using
