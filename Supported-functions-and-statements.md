@@ -1,8 +1,10 @@
-# BASCOMP 3.0 Supported Language Features
+# BASCOMP 3.1 Supported Language Features
 
 ## General notes
 
 - `INTEGER` values are signed 16-bit values in the range -32768 to 32767.
+- `LONG` values are signed 32-bit values in the range -2147483648 to 2147483647 and use the `&` suffix.
+- BYTE arrays use the `@` suffix and contain unsigned values from 0 through 255.
 - Strings are counted runtime strings with a maximum payload length of 255 bytes.
 - File channels are numbered 1 through 9.
 - Array indexes are 1-based.
@@ -28,6 +30,7 @@ REM This is a comment
 LET A = 10
 A = A + 1
 A$ = "HELLO"
+A& = 200000&
 ```
 
 ### INPUT
@@ -35,6 +38,7 @@ A$ = "HELLO"
 ```basic
 INPUT "NAME", N$
 INPUT "VALUE", A
+INPUT "LONG VALUE", A&
 ! A
 ```
 
@@ -42,6 +46,7 @@ Supported forms:
 
 - `INPUT ["prompt",] variable`
 - `INPUT ["prompt",] variable$`
+- `INPUT ["prompt",] longVariable&`
 - `! variable` as shorthand for `INPUT variable`
 
 Ctrl+C and Ctrl+Break terminate the program with errorlevel 130 while console input is waiting.
@@ -64,6 +69,7 @@ LINE INPUT #channel, stringVariable$
 PRINT "HELLO"
 ? A
 PRINT #2, "VALUE="; A
+PRINT A&
 ```
 
 Supported forms:
@@ -96,9 +102,13 @@ Supported statements include:
 
 ```basic
 DIM A(100)
+DIM VALUES&(1000)
+DIM BUFFER@(65536&)
 DIM NAME$ AS STRING * 40
 DIM NAMES$(10) AS STRING * 40
 ERASE A
+ERASE VALUES&
+ERASE BUFFER@
 ERASE NAMES$
 ```
 
@@ -108,6 +118,7 @@ ERASE NAMES$
 
 - `OPEN ... FOR INPUT AS #channel`
 - `OPEN ... FOR OUTPUT AS #channel`
+- `OPEN ... FOR BINARY AS #channel`
 - `CLOSE #channel`
 - `KILL file$`
 - `GET #channel, [position,] variable`
@@ -148,6 +159,8 @@ ERASE NAMES$
 
 - `XSET handle, index, stringExpression`
 - `XFREE handle`
+
+`XSET` and `XFREE` are standalone statements. They cannot be used directly as an embedded statement after `THEN`; use a branch or a separate source line.
 
 ---
 
@@ -287,6 +300,20 @@ STOP
 
 ## Data types
 
+### LONG
+
+LONG variables and decimal LONG literals use the `&` suffix. Hexadecimal LONG literals use the `&H` prefix and a trailing `&`.
+
+```basic
+A& = 2147483647&
+B& = -2147483648&
+MASK& = &HFFFFFFFF&
+```
+
+LONG supports unary `+`, unary `-`, and `NOT`, plus `+`, `-`, `*`, `/`, `\`, `MOD`, `XOR`, `AND`, and `OR`. Mixed INTEGER/LONG operations promote the INTEGER operand to LONG. LONG and mixed comparisons support `=`, `<>`, `<`, `>`, `<=`, and `>=`. A bare LONG condition is false only when the complete 32-bit value is zero. The `^` operator remains INTEGER-only.
+
+LONG variables are supported by assignment, `INPUT`, `PRINT`, `PRINT #`, and `FOR`/`NEXT`. FOR bounds may be numeric expressions; `STEP` remains a nonzero compile-time INTEGER constant.
+
 ### INTEGER
 
 Unadorned numeric variables store signed 16-bit values.
@@ -316,6 +343,33 @@ ERASE A
 ```
 
 Small arrays are stored in the generated program. Larger arrays use external DOS memory. Indexes start at 1, and invalid indexes cause `ARRAY INDEX ERROR`.
+
+### LONG arrays
+
+LONG arrays use the `&` suffix before the parentheses.
+
+```basic
+DIM VALUES&(1000)
+VALUES&(1) = 200000&
+PRINT VALUES&(1)
+ERASE VALUES&
+```
+
+LONG arrays contain signed 32-bit values, use external DOS memory, and support 1 through 16383 elements. Assignments may use INTEGER or LONG values; reads return LONG. Array indexes are currently INTEGER expressions.
+
+### BYTE arrays
+
+BYTE arrays are new in BASCOMP 3.1. They use the `@` suffix before the parentheses.
+
+```basic
+DIM BUFFER@(65536&)
+I& = 65536&
+BUFFER@(I&) = 255
+PRINT BUFFER@(I&)
+ERASE BUFFER@
+```
+
+BYTE arrays use external DOS memory and are initialized to zero. The size may be an INTEGER or LONG expression and must be 2 through 65536. Indexes are 1-based and may be INTEGER or LONG expressions. Stored values must be INTEGER values from 0 through 255; reads return INTEGER values from 0 through 255. `ERASE` releases the external allocation.
 
 ### External string arrays
 
@@ -347,12 +401,13 @@ Each slot contains one length byte plus `maxLength` payload bytes. The total all
 
 ## Expressions
 
-### Integer expressions
+### Numeric expressions
 
 Supported elements and operators include:
 
-- decimal and `&H` hexadecimal constants
-- variables and numeric array elements
+- INTEGER decimal and `&H` hexadecimal constants
+- LONG decimal literals with a trailing `&` and LONG hexadecimal literals such as `&HFFFFFFFF&`
+- INTEGER and LONG variables and numeric array elements
 - `TRUE` (-1) and `FALSE` (0)
 - parentheses
 - unary `+`, `-`, and `NOT`
@@ -367,9 +422,11 @@ C = A MOD 7
 D = &HFF
 E = TRUE AND NOT FALSE
 F = 2 ^ 8
+L& = 200000& + A
+M& = L& MOD 1000
 ```
 
-`/` and `\` currently use signed integer division. Division by zero raises `DIVISION BY ZERO`. The special overflow `-32768 / -1` raises `INTEGER OVERFLOW`. Negative exponents raise `NEGATIVE EXPONENT`. General integer overflow is otherwise not checked.
+`/` and `\` use signed division for INTEGER and LONG expressions. Division by zero raises `DIVISION BY ZERO`. The special overflow `-32768 / -1` raises `INTEGER OVERFLOW`. Negative exponents raise `NEGATIVE EXPONENT`. General INTEGER overflow is otherwise not checked. LONG multiplication retains the low 32 bits; LONG division checks division by zero and the unrepresentable `-2147483648 / -1` case.
 
 ### String expressions
 
@@ -386,7 +443,7 @@ String expressions support literals, variables, indexed dynamic string arrays, c
 
 ## Comparisons
 
-The operators `=`, `<>`, `<`, `>`, `<=`, and `>=` are supported for compatible numeric or string expressions.
+The operators `=`, `<>`, `<`, `>`, `<=`, and `>=` are supported for compatible numeric or string expressions. Numeric comparisons may combine INTEGER and LONG operands; the INTEGER operand is promoted to LONG.
 
 ```basic
 IF A <= 10 THEN PRINT "SMALL"
@@ -404,7 +461,11 @@ Returns the string payload length, 0 through 255.
 
 ### VAL(string)
 
-Converts leading signed decimal, hexadecimal (`&H` or `0x`), octal (`&O` or `0o`), or binary (`&B` or `0b`) text to an INTEGER value. Parsing stops at the first unsupported character.
+Converts leading signed decimal, hexadecimal (`&H`), octal (`&O`), or binary (`&B`) text to an INTEGER value. Parsing stops at the first unsupported character.
+
+### VAL&(string)
+
+Converts leading signed decimal, hexadecimal (`&H`), octal (`&O`), or binary (`&B`) text to a LONG value. Parsing stops at the first unsupported character.
 
 ### ASC(string)
 
@@ -425,23 +486,23 @@ Returns the 1-based match position or 0. `start` is a full 16-bit value; values 
 
 ### ABS(number)
 
-Returns an absolute value. `ABS(-32768)` cannot be represented as INTEGER and raises `INTEGER OVERFLOW`.
+Accepts INTEGER or LONG and returns the same numeric width as its argument. `ABS(-32768)` and `ABS(-2147483648&)` cannot be represented as positive values and raise `INTEGER OVERFLOW`.
 
 ### SGN(number)
 
-Returns -1, 0, or 1 according to the sign of the value.
+Accepts INTEGER or LONG and returns the INTEGER value -1, 0, or 1 according to the sign of the argument.
 
 ### INT(number)
 
-Returns its INTEGER argument unchanged and is provided mainly for compatibility.
+Returns its INTEGER argument unchanged and is provided mainly for compatibility. LONG arguments are not supported.
 
 ### SQR(number)
 
-Returns the integer square root. A negative argument returns 0.
+Returns the INTEGER square root. A negative argument returns 0. LONG arguments are not supported.
 
 ### MIN(a, b) and MAX(a, b)
 
-Return the smaller or larger INTEGER value.
+Accept INTEGER or LONG operands. Mixed operands are promoted to LONG, and the result is LONG when either operand is LONG.
 
 ### RND(n)
 
@@ -483,7 +544,7 @@ Returns a one-byte string containing the low byte of the argument.
 
 ### STR$(number)
 
-Returns signed decimal text without a leading space for positive values.
+Accepts INTEGER or LONG and returns signed decimal text without a leading space for positive values.
 
 ### HEX$(number), OCT$(number), and BIN$(number)
 
@@ -543,9 +604,18 @@ Performs line-oriented console input into a counted string. Input ends at Enter 
 
 ---
 
+## LONG capability summary for functions
+
+- LONG-aware: `ABS`, `SGN`, `MIN`, `MAX`, and `STR$`.
+- LONG conversion: `VAL&` returns LONG; `VAL` returns INTEGER.
+- INTEGER-returning or INTEGER-only in BASCOMP 3.1: `LEN`, `ASC`, `INSTR`, `EOF`, `EXIST`, `RND`, `INT`, `SQR`, `TIMER`, `EXEC`, `CPUID`, `PEEK`, and `INP`.
+- `HEX$`, `OCT$`, `BIN$`, `CHR$`, `LEFT$`, `RIGHT$`, `MID$`, `SPACE$`, and `STRING$` currently require INTEGER numeric arguments.
+
+---
+
 ## DATA, DATAB, and CALLDATA
 
-`DATA` stores signed words read sequentially by `READ`. `RESTORE` resets the data pointer.
+`DATA` stores signed 16-bit words read sequentially by `READ`. `READ` currently accepts INTEGER scalar targets only; LONG variables and array elements are not supported as READ targets. `RESTORE` resets the data pointer.
 
 ```basic
 DATA 10, 20, 30
@@ -601,6 +671,10 @@ Known `SCREEN` mappings are:
 - String payload length is at most 255 bytes.
 - File channels are 1 through 9.
 - Numeric and string array indexes are 1-based.
-- External numeric arrays contain at most 32767 16-bit elements.
+- INTEGER arrays contain at most 32767 signed 16-bit elements; sizes above 127 use external DOS memory.
+- LONG arrays contain at most 16383 signed 32-bit elements.
+- BYTE arrays contain 2 through 65536 unsigned byte elements; their sizes and indexes may be LONG.
+- Variable and array names contain at most 8 characters excluding the type suffix.
+- Named labels contain at most 16 characters.
 - One external string-array allocation is at most 65536 bytes.
 - EMS and XMS are not supported.
